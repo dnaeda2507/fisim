@@ -1,0 +1,5 @@
+subscription_id  = "00000000-0000-0000-0000-000000000000"
+api_app_name     = "fisim-api-12345"
+api_client_id    = "00000000-0000-0000-0000-000000000000"
+aws_state_bucket = "fisim-tfstate-12345"
+budget_email     = "you@example.com"

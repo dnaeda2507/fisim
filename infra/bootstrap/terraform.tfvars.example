@@ -1,0 +1,4 @@
+subscription_id          = "00000000-0000-0000-0000-000000000000"
+github_repo              = "OWNER/REPO"
+azure_state_storage_name = "fisimtfstate12345"
+aws_state_bucket         = "fisim-tfstate-12345"
