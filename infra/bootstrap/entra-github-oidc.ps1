@@ -4,7 +4,10 @@
 # Usage:  powershell -ExecutionPolicy Bypass -File .\entra-github-oidc.ps1 -Repo "owner/repo"
 param(
   [Parameter(Mandatory = $true)][string]$Repo,
-  [string]$Name = "fisim-github-ci"
+  [string]$Name = "fisim-github-ci",
+  # Subject prefix as it appears in the GitHub OIDC token. Newer repos use "owner@<id>/repo@<id>"
+  # (e.g. "dnaeda2507@147548269/fisim@1494800896"); defaults to the plain "owner/repo".
+  [string]$SubjectRepo = $Repo
 )
 $ErrorActionPreference = "Stop"
 
@@ -14,8 +17,8 @@ az ad sp create --id $appId --query id -o tsv | Out-Null
 Write-Host "Service principal created"
 
 $subjects = @{
-  "github-main"         = "repo:${Repo}:ref:refs/heads/main"
-  "github-pull-request" = "repo:${Repo}:pull_request"
+  "github-main"         = "repo:${SubjectRepo}:ref:refs/heads/main"
+  "github-pull-request" = "repo:${SubjectRepo}:pull_request"
 }
 foreach ($cred in $subjects.GetEnumerator()) {
   $body = @{

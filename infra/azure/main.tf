@@ -41,7 +41,7 @@ resource "azurerm_resource_group" "main" {
 # ---------- Database: Cosmos DB (free tier, Entra-only access) ----------
 resource "azurerm_cosmosdb_account" "main" {
   name                         = "${var.name}-cosmos-${random_string.suffix.result}"
-  location                     = azurerm_resource_group.main.location
+  location                     = var.compute_location
   resource_group_name          = azurerm_resource_group.main.name
   offer_type                   = "Standard"
   kind                         = "GlobalDocumentDB"
@@ -49,7 +49,7 @@ resource "azurerm_cosmosdb_account" "main" {
   local_authentication_enabled = false # no account keys exist; the API uses its managed identity
   consistency_policy { consistency_level = "Session" }
   geo_location {
-    location          = azurerm_resource_group.main.location
+    location          = var.compute_location
     failover_priority = 0
   }
 }
@@ -120,14 +120,14 @@ resource "azurerm_static_web_app" "web" {
 resource "azurerm_service_plan" "api" {
   name                = "plan-${var.name}"
   resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
+  location            = var.compute_location
   os_type             = "Linux"
   sku_name            = "F1"
 }
 resource "azurerm_linux_web_app" "api" {
   name                = var.api_app_name
   resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
+  location            = var.compute_location
   service_plan_id     = azurerm_service_plan.api.id
   https_only          = true
   identity { type = "SystemAssigned" }

@@ -112,6 +112,9 @@ data "aws_iam_policy_document" "trust" {
       values = [
         "repo:${var.github_repo}:ref:refs/heads/main",
         "repo:${var.github_repo}:pull_request",
+        # GitHub's newer subject format embeds immutable owner/repo ids: repo:owner@<id>/name@<id>:...
+        "repo:${split("/", var.github_repo)[0]}@*/${split("/", var.github_repo)[1]}@*:ref:refs/heads/main",
+        "repo:${split("/", var.github_repo)[0]}@*/${split("/", var.github_repo)[1]}@*:pull_request",
       ]
     }
   }

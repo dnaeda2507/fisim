@@ -7,6 +7,11 @@ variable "location" {
   type    = string
   default = "westeurope"
 }
+variable "compute_location" {
+  type        = string
+  default     = "northeurope"
+  description = "Region for Cosmos DB and App Service (West Europe had no capacity/quota for this subscription)"
+}
 variable "swa_location" {
   type        = string
   default     = "westeurope"
