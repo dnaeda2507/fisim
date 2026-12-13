@@ -1,0 +1,90 @@
+name: Destroy (manual)
+
+# Tears the environment down after the demo recording (course requirement: "run terraform destroy").
+# Run it by hand: Actions -> Destroy (manual) -> Run workflow, then type "destroy".
+# Order matters: the Azure stack reads the AWS state, so Azure is destroyed first, then AWS.
+# infra/bootstrap (state storage + OIDC identities) is intentionally left in place; it costs nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "destroy" to delete all Azure and AWS resources of the app'
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_api_app_name: ${{ vars.API_APP_NAME }}
+  TF_VAR_api_client_id: ${{ vars.API_CLIENT_ID }}
+  TF_VAR_aws_state_bucket: ${{ vars.TFSTATE_AWS_BUCKET }}
+  TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
+  ARM_USE_OIDC: "true"
+  ARM_USE_AZUREAD_AUTH: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  azure:
+    name: Destroy Azure
+    if: ${{ inputs.confirm == 'destroy' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.10.5, terraform_wrapper: false }
+      - uses: aws-actions/configure-aws-credentials@v4 # the Azure stack reads the AWS state
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Terraform destroy (azure)
+        working-directory: infra/azure
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ vars.TFSTATE_AZURE_RG }}" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_AZURE_STORAGE }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=azure/terraform.tfstate" \
+            -backend-config="use_azuread_auth=true" \
+            -backend-config="use_oidc=true"
+          terraform destroy -input=false -auto-approve -lock-timeout=60s
+
+  aws:
+    name: Destroy AWS
+    needs: azure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: lambda/package-lock.json }
+      - name: Build Lambda (Terraform needs the package file to evaluate the stack)
+        working-directory: lambda
+        run: npm ci && npm run build
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.10.5, terraform_wrapper: false }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Terraform destroy (aws)
+        working-directory: infra/aws
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ vars.TFSTATE_AWS_BUCKET }}" \
+            -backend-config="key=aws/terraform.tfstate" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="use_lockfile=true"
+          terraform destroy -input=false -auto-approve -lock-timeout=60s

@@ -116,7 +116,9 @@ Prerequisites: Terraform ≥ 1.10, Azure CLI, AWS CLI, Node 20; `az login` and A
 6. **Deploy:** push to `main` (or run *Deploy* manually). The `aws` job applies the AWS stack, then the `azure` job applies
    the Azure stack, deploys the API and the frontend. Add the printed Static Web App URL as the SPA redirect URI in Entra ID.
 7. **Pull requests** run type-checks, tests, builds, `terraform fmt`, `validate` and `plan` for both stacks.
-8. **Tear down after the demo:** run `terraform destroy` in `infra/azure`, then `infra/aws` (and `infra/bootstrap` last).
+8. **Tear down after the demo:** run the manual workflow *Destroy (manual)* (Actions → Run workflow → type `destroy`). It runs
+   `terraform destroy` for `infra/azure` first and then `infra/aws` (Azure reads the AWS state), using the same OIDC identity.
+   `infra/bootstrap` (state storage + OIDC identities, free) can be destroyed locally last with `terraform destroy`.
 
 Local development: copy `api/.env.example` and `frontend/.env.example` to untracked `.env` files, then `npm run dev` in each.
 
