@@ -5,7 +5,9 @@ Fişim lets a user record income and expenses, attach a receipt (JPEG/PNG/PDF) t
 is the **multi-cloud architecture** (Azure + AWS), Infrastructure as Code and CI/CD.
 
 - **Demo video:** _TODO: add link (YouTube unlisted / OneDrive / Google Drive)_
-- **Live URL:** _TODO: add after deploy (kept only while the environment is up)_
+- **Live URL:** https://witty-grass-0ed75ec03.3.azurestaticapps.net (only while the environment is up; destroyed after grading/recording)
+- **Regions:** AWS `eu-north-1` (Stockholm, the only region the student account may use); Azure Cosmos DB + App Service in
+  `swedencentral` (the only nearby region where this subscription had F1 quota and Cosmos capacity), Key Vault and Static Web App in `westeurope`.
 
 ## Architecture
 
@@ -86,7 +88,9 @@ generated secrets, so it must never be made public.
 |---|---|
 | Azure + AWS accounts, budget alerts (USD 5) **before** building | Must exist before any Terraform can run (budgets are also defined in Terraform) |
 | `infra/bootstrap` apply (run once, locally) | Chicken-and-egg: creates the remote-state storage and the OIDC identities CI needs |
-| Entra ID app registrations: **SPA** (redirect URI = Static Web App URL) and **API** (scope `access_as_user`) | Creating app registrations from CI needs tenant-admin Graph permissions that student tenants do not grant |
+| Entra ID app registrations: **SPA** (redirect URI = Static Web App URL), **API** (scope `access_as_user`) and **GitHub CI** identity with federated credentials (`infra/bootstrap/entra-github-oidc.ps1`) | The university tenant forbids creating app registrations from Terraform (HTTP 403 "not the owner") and the portal blade is blocked, so they were created once with `az ad app create` / `az rest` |
+| GitHub OIDC subject: federated credentials use GitHub's newer `repo:owner@<id>/repo@<id>` format | The token's `sub` embeds immutable owner/repo ids; the AWS trust policy accepts both formats with wildcards, the Entra credentials use the exact value (`-SubjectRepo` parameter) |
+| AWS account upgraded from "Free plan" and restricted to one region | AWS organization SCPs blocked S3/Lambda creation until the plan was upgraded; only `eu-north-1` is allowed |
 | GA4 property and measurement ID | Google Analytics has no Terraform support for this account setup |
 | GitHub repository variables | Values come from the bootstrap output |
 | Demo video | n/a |
@@ -97,7 +101,8 @@ Prerequisites: Terraform ≥ 1.10, Azure CLI, AWS CLI, Node 20; `az login` and A
 
 1. **Budgets:** create a USD 5 budget alert in both accounts.
 2. **Entra ID:** register the API app (expose scope `access_as_user`, Application ID URI `api://<client-id>`) and the SPA app
-   (single-page application, redirect URI added after step 5; grant it the API scope).
+   (single-page application, redirect URI added after step 6; grant it the API scope). Create the GitHub CI identity with
+   `infra/bootstrap/entra-github-oidc.ps1 -Repo owner/repo [-SubjectRepo "owner@<id>/repo@<id>"]` (see the table above).
 3. **GA4:** create a property and copy the measurement ID (`G-…`).
 4. **Bootstrap (once):**
    ```bash
