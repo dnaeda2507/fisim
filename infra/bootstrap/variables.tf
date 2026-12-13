@@ -5,7 +5,7 @@ variable "location" {
 }
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 variable "github_repo" {
   type        = string

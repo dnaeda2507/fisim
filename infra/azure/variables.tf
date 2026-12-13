@@ -22,7 +22,7 @@ variable "api_client_id" {
 }
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 variable "aws_state_bucket" { type = string }
 variable "budget_email" { type = string }

@@ -1,5 +1,5 @@
 bucket       = "fisim-tfstate-12345"
 key          = "aws/terraform.tfstate"
-region       = "eu-central-1"
+region       = "eu-north-1"
 use_lockfile = true
 encrypt      = true

@@ -15,7 +15,7 @@ export const config = {
   cosmosEndpoint: process.env.COSMOS_ENDPOINT ?? "",
   cosmosDatabase: process.env.COSMOS_DATABASE ?? "fisim",
   bucket: process.env.S3_BUCKET ?? "",
-  awsRegion: process.env.AWS_REGION ?? "eu-central-1",
+  awsRegion: process.env.AWS_REGION ?? "eu-north-1",
   keyVaultUrl: process.env.KEY_VAULT_URL ?? "",
 };
 
