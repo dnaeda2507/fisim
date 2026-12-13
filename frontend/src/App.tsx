@@ -30,6 +30,14 @@ function Dashboard() {
     void refresh();
   }, [refresh]);
 
+  // While a receipt is still being checked by the AWS Lambda, poll until its status changes.
+  const hasPending = txs.some((t) => t.receiptKey && (t.receiptStatus ?? "pending") === "pending");
+  useEffect(() => {
+    if (!hasPending) return;
+    const id = setInterval(() => void refresh(), 3000);
+    return () => clearInterval(id);
+  }, [hasPending, refresh]);
+
   const cur = summary?.months.at(-1);
   return (
     <>
