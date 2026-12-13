@@ -1,5 +1,5 @@
 # Copy these into GitHub: Settings > Secrets and variables > Actions > Variables (none are secret).
-output "AZURE_CLIENT_ID" { value = azuread_application.github.client_id }
+output "AZURE_CLIENT_ID" { value = data.azuread_service_principal.github.client_id }
 output "AZURE_TENANT_ID" { value = data.azurerm_client_config.current.tenant_id }
 output "AZURE_SUBSCRIPTION_ID" { value = data.azurerm_subscription.current.subscription_id }
 output "AWS_ROLE_ARN" { value = aws_iam_role.github.arn }

@@ -66,40 +66,26 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
 }
 
 # ---------- Azure: GitHub OIDC identity ----------
-resource "azuread_application" "github" {
-  display_name = "fisim-github-actions"
-}
-resource "azuread_service_principal" "github" {
-  client_id = azuread_application.github.client_id
-}
-resource "azuread_application_federated_identity_credential" "main" {
-  application_id = azuread_application.github.id
-  display_name   = "github-main"
-  issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:ref:refs/heads/main"
-  audiences      = ["api://AzureADTokenExchange"]
-}
-resource "azuread_application_federated_identity_credential" "pr" {
-  application_id = azuread_application.github.id
-  display_name   = "github-pull-request"
-  issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:pull_request"
-  audiences      = ["api://AzureADTokenExchange"]
+# The Entra app registration "fisim-github-ci" (+ service principal + 2 federated credentials) is created
+# with the Azure CLI by entra-github-oidc.ps1, because Terraform-created apps are not owned by a
+# non-admin user in this tenant (403 "Request principal is not the owner"). Terraform only reads it.
+data "azuread_service_principal" "github" {
+  display_name = "fisim-github-ci"
 }
 resource "azurerm_role_assignment" "contributor" {
   scope                = data.azurerm_subscription.current.id
   role_definition_name = "Contributor"
-  principal_id         = azuread_service_principal.github.object_id
+  principal_id         = data.azuread_service_principal.github.object_id
 }
 resource "azurerm_role_assignment" "uaa" {
   scope                = data.azurerm_subscription.current.id
   role_definition_name = "User Access Administrator"
-  principal_id         = azuread_service_principal.github.object_id
+  principal_id         = data.azuread_service_principal.github.object_id
 }
 resource "azurerm_role_assignment" "state_blob" {
   scope                = azurerm_storage_account.state.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = azuread_service_principal.github.object_id
+  principal_id         = data.azuread_service_principal.github.object_id
 }
 
 # ---------- AWS: GitHub OIDC role ----------
