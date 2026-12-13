@@ -126,7 +126,23 @@ Everything runs on free tiers / free offers: Static Web Apps Free, App Service F
 (cents per 10k operations), S3 + Lambda + Secrets Manager (≈ USD 0.40/month per secret, only while deployed).
 **Estimated cost: < USD 2 for the whole project; destroyed after the demo.** Budget alerts: USD 5 on both accounts.
 
-_TODO: add a screenshot of the real cost (Azure Cost Management and AWS Billing) at `docs/cost-azure.png` and `docs/cost-aws.png`._
+### Actual cost (screenshots taken on 13 Dec 2026, after the full deployment was running)
+
+- **Azure:** USD 0.00 incurred, USD 200 student credit untouched; both USD 5 budgets (`fisim-budget` on the subscription and
+  `fisim-monthly` on the resource group, created by Terraform) show USD 0.00 / 0 %.
+
+  ![Azure budgets](docs/cost-azure.png)
+  ![Azure cost overview](docs/cost-azure-overview.png)
+
+- **AWS:** month-to-date cost USD 0.00 (last month's total was USD 0.16, before this project was deployed).
+
+  ![AWS billing](docs/cost-aws.png)
+
+  Both USD 5 budgets exist in AWS too (`fisim-budget` created by hand before building, `fisim-monthly` by Terraform), spend USD 0.00:
+
+  ![AWS budgets](docs/cost-aws-budgets.png)
+
+Total real cost so far: **USD 0.00**, far below the USD 30 limit. The environment is destroyed with `terraform destroy` after the recording.
 
 ## What I would improve
 
@@ -136,4 +152,6 @@ _TODO: add a screenshot of the real cost (Azure Cost Management and AWS Billing)
 
 ## Team contributions
 
-_TODO: list each member and what they built._
+| Member | Contribution |
+|---|---|
+| **Eda Dana** (sole member) | Everything: idea and architecture; React frontend with Entra ID sign-in and GA4; Node/TypeScript API with Entra token validation; Cosmos DB, S3 and Lambda integration; all Terraform (bootstrap, AWS, Azure) with remote state; GitHub Actions CI/CD with OIDC; account, budget, Entra and GA4 setup; demo video. |
