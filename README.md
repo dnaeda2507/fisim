@@ -4,7 +4,7 @@ Fişim lets a user record income and expenses, attach a receipt (JPEG/PNG/PDF) t
 (income vs. expense, net balance, expense breakdown by category). It is a small app on purpose: the goal of the project
 is the **multi-cloud architecture** (Azure + AWS), Infrastructure as Code and CI/CD.
 
-- **Demo video:** _TODO: add link (YouTube unlisted / OneDrive / Google Drive)_
+- **Demo video (YouTube, unlisted):** https://youtu.be/vy0f6yIlPy8
 - **Live URL:** https://witty-grass-0ed75ec03.3.azurestaticapps.net (only while the environment is up; destroyed after grading/recording)
 - **Regions:** AWS `eu-north-1` (Stockholm, the only region the student account may use); Azure Cosmos DB + App Service in
   `swedencentral` (the only nearby region where this subscription had F1 quota and Cosmos capacity), Key Vault and Static Web App in `westeurope`.
