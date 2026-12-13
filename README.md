@@ -136,4 +136,6 @@ _TODO: add a screenshot of the real cost (Azure Cost Management and AWS Billing)
 
 ## Team contributions
 
-_TODO: list each member and what they built._
+| Member | Contribution |
+|---|---|
+| **Eda Dana** (sole member) | Everything: idea and architecture; React frontend with Entra ID sign-in and GA4; Node/TypeScript API with Entra token validation; Cosmos DB, S3 and Lambda integration; all Terraform (bootstrap, AWS, Azure) with remote state; GitHub Actions CI/CD with OIDC; account, budget, Entra and GA4 setup; demo video. |
