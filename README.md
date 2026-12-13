@@ -138,6 +138,10 @@ Everything runs on free tiers / free offers: Static Web Apps Free, App Service F
 
   ![AWS billing](docs/cost-aws.png)
 
+  Both USD 5 budgets exist in AWS too (`fisim-budget` created by hand before building, `fisim-monthly` by Terraform), spend USD 0.00:
+
+  ![AWS budgets](docs/cost-aws-budgets.png)
+
 Total real cost so far: **USD 0.00**, far below the USD 30 limit. The environment is destroyed with `terraform destroy` after the recording.
 
 ## What I would improve
